@@ -1,15 +1,9 @@
-
 import java.util.*;
-
-public class HashMap {
-
+public class HashIng {
 	static class HM<K, V> {
-
 		class Node {
-
 			K key;
 			V val;
-
 			Node(K key, V val) {
 				this.key = key;
 				this.val = val;
