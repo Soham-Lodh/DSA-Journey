@@ -1,14 +1,14 @@
 class Solution {
     public List<List<String>> groupAnagrams(String[] strs) {
-        Map<String,List<String>> alphagramAnagrams = new HashMap<>();
-        for ( String word : strs ) {
-            char[] wordChars = word.toCharArray();
-            Arrays.sort(wordChars);
-            String alphagram = new String(wordChars);
-            alphagramAnagrams.computeIfAbsent(alphagram, k -> new ArrayList<>()).add(word);
+        HashMap<String,List<String>> hm=new HashMap<>();
+        for(String str:strs){
+            char[] chars = str.toCharArray();
+            Arrays.sort(chars);
+            String word=new String(chars);
+            List<String> s=hm.containsKey(word)?hm.get(word):new ArrayList<>();
+            s.add(str);
+            hm.put(word,s);
         }
-        return new ArrayList<>(alphagramAnagrams.values());
-        
+        return new ArrayList<>(hm.values());
     }
-
 }
