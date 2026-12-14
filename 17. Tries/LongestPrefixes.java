@@ -1,4 +1,6 @@
+
 import java.util.*;
+
 public class LongestPrefixes {
 
     static class Trie {
@@ -82,6 +84,7 @@ public class LongestPrefixes {
                 root.child[i] = null;
             }
         }
+
         String longest(String[] words) {
             for (String word : words) {
                 trie.insert(word);
@@ -92,13 +95,14 @@ public class LongestPrefixes {
                 boolean flag = true;
                 for (int i = 0; i < word.length() && flag; i++) {
                     if (temp.child[word.charAt(i) - 'a'] != null && temp.child[word.charAt(i) - 'a'].endOfWord == true) {
-                        temp = temp.child[word.charAt(i) - 'a']; 
-                    }else {
+                        temp = temp.child[word.charAt(i) - 'a'];
+                    } else {
                         flag = false;
                     }
                 }
                 if (flag) {
-                    if (ans.length() < word.length() && word.compareTo(ans) > 0) {
+                    if (word.length() > ans.length()
+                            || (word.length() == ans.length() && word.compareTo(ans) < 0)) {
                         ans = word;
                     }
                 }
@@ -110,7 +114,7 @@ public class LongestPrefixes {
     static Trie trie = new Trie();
 
     public static void main(String[] args) {
-        String[] words = {"apple", "app", "apricot", "banana", "bat", "ball", "a", "ap", "appl","apply"};
+        String[] words = {"apple", "app", "apricot", "banana", "bat", "ball", "a", "ap", "appl", "apply"};
         String longestPrefix = trie.longest(words);
         System.out.println("The longest word with all prefixes present is: " + longestPrefix);
     }
