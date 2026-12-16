@@ -51,25 +51,18 @@ public class graph {
         return list;
     }
     
-    static ArrayList<Integer> DFS(ArrayList<Edge>[] graph,int start){
-        Stack<Integer> stack=new Stack<>();
-        int visited[]=new int[graph.length];
-        stack.push(start);
-        visited[start]=1;
-        ArrayList<Integer> list=new ArrayList<>();
-        while(!stack.isEmpty()){
-            int k=stack.pop();
-            ArrayList<Edge> al=graph[k];
-            list.add(k);
+    static void DFS(ArrayList<Edge>[] graph,int start,boolean visited[],ArrayList<Integer>list){
+        if(!visited[start]){
+            list.add(start);
+            visited[start]=true;
+            ArrayList<Edge>al=graph[start];
             for(int i=0;i<al.size();i++){
                 Edge e=al.get(i);
-                if(visited[e.dest]==0){
-                    stack.push(e.dest);
-                    visited[e.dest]=1;
+                if(!visited[e.dest]){
+                    DFS(graph,e.dest,visited,list);
                 }
             }
         }
-        return list;
     }
 
     static void print(ArrayList<Edge>[] graph) {
@@ -80,11 +73,12 @@ public class graph {
 
     public static void main(String[] args) {
         int[][] matrix = {
-            {0, 5, 0, 0, 0},
-            {5, 0, 1, 3, 0},
-            {0, 1, 0, 1, 2},
-            {0, 3, 1, 0, 0},
-            {0, 0, 2, 0, 0}
+            {0, 5, 4, 0, 0, 0},
+            {5, 0, 1, 3, 0, 0},
+            {4, 1, 0, 0, 2, 0},
+            {0, 3, 0, 0, 0, 1},
+            {0, 0, 2, 0, 0, 6},
+            {0, 0, 0, 1, 6, 0}
         };
 
         @SuppressWarnings("unchecked")
@@ -99,7 +93,9 @@ public class graph {
         System.out.println(l);
 
         System.out.println("DFS traversal starting from vertex 3:");
-        ArrayList<Integer> l1=DFS(graph,3);
+        ArrayList<Integer> l1=new ArrayList<>();
+        boolean visited[]=new boolean[graph.length];
+        DFS(graph,3,visited,l1);
         System.out.println(l1);
     }
 }
