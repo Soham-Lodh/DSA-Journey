@@ -1,101 +1,259 @@
+
 import java.util.*;
 
 public class graph {
-    static class Edge {
-        int src;
-        int dest;
-        int cost;
 
-        Edge(int src, int dest, int cost) {
-            this.src = src;
-            this.dest = dest;
-            this.cost = cost;
-        }
+	static class Edge {
 
-        @Override
-        public String toString() {
-            return "(" + dest + ", " + cost + ")";
-        }
-    }
+		int src;
+		int dest;
+		int cost;
 
-    static void create(int[][] matrix, ArrayList<Edge>[] graph) {
-        for (int i = 0; i < matrix.length; i++)
-            graph[i] = new ArrayList<>();
+		Edge(int src, int dest, int cost) {
+			this.src = src;
+			this.dest = dest;
+			this.cost = cost;
+		}
 
-        for (int i = 0; i < matrix.length; i++) {
-            for (int j = 0; j < matrix[i].length; j++) {
-                if (matrix[i][j] != 0) {
-                    graph[i].add(new Edge(i, j, matrix[i][j]));
-                }
-            }
-        }
-    }
-    static ArrayList<Integer> BFS(ArrayList<Edge>[] graph,int start){
-        int visited[]=new int[graph.length];
-        Queue<Integer> queue=new ArrayDeque<>();
-        ArrayList<Integer> list=new ArrayList<>();
-        queue.offer(start);
-        visited[start]=1;
-        while(!queue.isEmpty()){
-            int k=queue.poll();
-            list.add(k);
-            ArrayList<Edge> al=graph[k];
-            for(int i=0;i<al.size();i++){
-                Edge e=al.get(i);
-                if(visited[e.dest]==0){
-                    queue.offer(e.dest);
-                    visited[e.dest]=1;
-                }
-            }
-        }
-        return list;
-    }
-    
-    static void DFS(ArrayList<Edge>[] graph,int start,boolean visited[],ArrayList<Integer>list){
-        if(!visited[start]){
-            list.add(start);
-            visited[start]=true;
-            ArrayList<Edge>al=graph[start];
-            for(int i=0;i<al.size();i++){
-                Edge e=al.get(i);
-                if(!visited[e.dest]){
-                    DFS(graph,e.dest,visited,list);
-                }
-            }
-        }
-    }
+		@Override
+		public String toString() {
+			return "(" + dest + ", " + cost + ")";
+		}
+	}
 
-    static void print(ArrayList<Edge>[] graph) {
-        for (int i = 0; i < graph.length; i++) {
-            System.out.println(i + " -> " + graph[i]);
-        }
-    }
+	static void create(int[][] matrix, ArrayList<Edge>[] graph) {
+		for (int i = 0; i < matrix.length; i++) {
+			graph[i] = new ArrayList<>();
+		}
 
-    public static void main(String[] args) {
-        int[][] matrix = {
-            {0, 5, 4, 0, 0, 0},
-            {5, 0, 1, 3, 0, 0},
-            {4, 1, 0, 0, 2, 0},
-            {0, 3, 0, 0, 0, 1},
-            {0, 0, 2, 0, 0, 6},
-            {0, 0, 0, 1, 6, 0}
-        };
+		for (int i = 0; i < matrix.length; i++) {
+			for (int j = 0; j < matrix[i].length; j++) {
+				if (matrix[i][j] != 0) {
+					graph[i].add(new Edge(i, j, matrix[i][j]));
+				}
+			}
+		}
+	}
 
-        @SuppressWarnings("unchecked")
-        ArrayList<Edge>[] graph = new ArrayList[matrix.length];
+	static void BFS(ArrayList<Edge>[] graph, int start, ArrayList<Integer> list, int visited[]) {
+		if (visited[start] == 0) {
+			BFS_Util(graph, start, list, visited);
+		}
 
-        create(matrix, graph);
-        System.out.println("Graph representation:");
-        print(graph);
+		for (int i = 0; i < graph.length; i++) {
+			if (visited[i] == 0) {
+				BFS_Util(graph, i, list, visited);
+			}
+		}
+	}
 
-        System.out.println("BFS traversal starting from vertex 0:");
-        ArrayList<Integer> l=BFS(graph,0);
-        System.out.println(l);
+	static void BFS_Util(ArrayList<Edge>[] graph, int start, ArrayList<Integer> list, int visited[]) {
+		Queue<Integer> queue = new ArrayDeque<>();
+		queue.offer(start);
+		visited[start] = 1;
 
-        System.out.println("DFS traversal starting from vertex 3:");
-        ArrayList<Integer> l1=new ArrayList<>();
-        boolean visited[]=new boolean[graph.length];
-        DFS(graph,3,visited,l1);
-        System.out.println(l1);
-    }
+		while (!queue.isEmpty()) {
+			int k = queue.poll();
+			list.add(k);
+			ArrayList<Edge> al = graph[k];
+
+			for (int i = 0; i < al.size(); i++) {
+				Edge e = al.get(i);
+
+				if (visited[e.dest] == 0) {
+					queue.offer(e.dest);
+					visited[e.dest] = 1;
+				}
+			}
+		}
+	}
+
+	static void DFS(ArrayList<Edge>[] graph, int start, boolean visited[], ArrayList<Integer> list) {
+		if (!visited[start]) {
+			DFS_Util(graph, start, visited, list);
+		}
+
+		for (int i = 0; i < graph.length; i++) {
+			if (!visited[i]) {
+				DFS_Util(graph, i, visited, list);
+			}
+		}
+	}
+
+	static void DFS_Util(ArrayList<Edge>[] graph, int start, boolean visited[], ArrayList<Integer> list) {
+		if (!visited[start]) {
+			list.add(start);
+			visited[start] = true;
+			ArrayList<Edge> al = graph[start];
+
+			for (int i = 0; i < al.size(); i++) {
+				Edge e = al.get(i);
+
+				if (!visited[e.dest]) {
+					DFS_Util(graph, e.dest, visited, list);
+				}
+			}
+		}
+	}
+
+	static boolean hasPath(ArrayList<Edge>[] graph, int src, int dest, boolean visited[]) {
+		if (src == dest) {
+			return true;
+		}
+
+		visited[src] = true;
+		ArrayList<Edge> al = graph[src];
+
+		for (int i = 0; i < al.size(); i++) {
+			Edge e = al.get(i);
+
+			if (!visited[e.dest]) {
+				if (hasPath(graph, e.dest, dest, visited)) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	static void print(ArrayList<Edge>[] graph) {
+		for (int i = 0; i < graph.length; i++) {
+			System.out.println(i + " -> " + graph[i]);
+		}
+	}
+
+	static boolean cycle_detection(ArrayList<Edge>[] graph) {
+		boolean visited[] = new boolean[graph.length];
+		for (int i = 0; i < graph.length; i++) {
+			if (cycle_util(graph, i, visited, -1)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	static boolean cycle_util(ArrayList<Edge>[] graph, int src, boolean visited[], int parent) {
+		if (visited[src]) {
+			return false;
+		}
+		ArrayList<Edge> l = graph[src];
+		visited[src] = true;
+		for (int i = 0; i < l.size(); i++) {
+			Edge e = l.get(i);
+			if (!visited[e.dest]) {
+				if (cycle_util(graph, e.dest, visited, src)) {
+					return true;
+				}
+			} else if (e.dest != parent) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	static boolean bipartite(ArrayList<Edge>[] graph,int color[]) {
+		for(int i=0; i<color.length; i++)color[i]=-1;
+		for (int i = 0; i < graph.length; i++) {
+			if (color[i]==-1) {
+				if (!bipartite_util(graph, color, i)) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	static boolean bipartite_util(ArrayList<Edge>[] graph,int[] color,int start) {
+		Queue<Integer> queue=new ArrayDeque<>();
+		queue.offer(start);
+		color[start]=0;
+
+		while(!queue.isEmpty()) {
+			int k=queue.poll();
+
+			if(color[k]==1) {
+				ArrayList<Edge> al=graph[k];
+
+				for(int i=0; i<al.size(); i++) {
+					Edge e=al.get(i);
+
+					if(color[e.dest]==1)return false;
+
+					if(color[e.dest]==-1) {
+						color[e.dest]=0;
+						queue.offer(e.dest);
+					}
+				}
+			}
+			else {
+				ArrayList<Edge> al=graph[k];
+
+				for(int i=0; i<al.size(); i++) {
+					Edge e=al.get(i);
+
+					if(color[e.dest]==0)return false;
+
+					if(color[e.dest]==-1) {
+						color[e.dest]=1;
+						queue.offer(e.dest);
+					}
+				}
+			}
+		}
+		return true;
+	}
+
+	public static void main(String[] args) {
+		int[][] matrix = {
+			//0  1  2  3  4  5  6  7  8  9
+			{0, 4, 1, 0, 0, 0, 0, 0, 0, 0}, // 0
+			{4, 0, 2, 5, 0, 0, 0, 0, 0, 0}, // 1
+			{1, 2, 0, 0, 7, 0, 0, 0, 0, 0}, // 2
+			{0, 5, 0, 0, 2, 3, 0, 0, 0, 0}, // 3
+			{0, 0, 7, 2, 0, 0, 0, 0, 0, 0}, // 4
+			{0, 0, 0, 3, 0, 0, 4, 0, 0, 0}, // 5
+			{0, 0, 0, 0, 0, 4, 0, 0, 0, 0}, // 6
+			{0, 0, 0, 0, 0, 0, 0, 0, 6, 0}, // 7
+			{0, 0, 0, 0, 0, 0, 0, 6, 0, 0}, // 8
+			{0, 0, 0, 0, 0, 0, 0, 0, 0, 0} // 9
+		};
+
+		@SuppressWarnings("unchecked")
+		ArrayList<Edge>[] graph = new ArrayList[matrix.length];
+
+		create(matrix, graph);
+		System.out.println("Graph representation:");
+		print(graph);
+
+		System.out.println("BFS traversal starting from vertex 0:");
+		int visited_path[] = new int[graph.length];
+		ArrayList<Integer> l = new ArrayList<>();
+		BFS(graph, 0, l, visited_path);
+		System.out.println(l);
+
+		System.out.println("DFS traversal starting from vertex 3:");
+		ArrayList<Integer> l1 = new ArrayList<>();
+		boolean visited[] = new boolean[graph.length];
+		DFS(graph, 3, visited, l1);
+		System.out.println(l1);
+
+		System.out.println("Checking if there is a path between vertex 0 and vertex 5:");
+		boolean visitedPath[] = new boolean[graph.length];
+		boolean pathExists = hasPath(graph, 0, 5, visitedPath);
+		System.out.println("Path exists: " + pathExists);
+
+		System.out.println("Checking for cycles in the graph:");
+		boolean hasCycle = cycle_detection(graph);
+		System.out.println("Cycle detected: " + hasCycle);
+
+		System.out.println("Checking if the graph is bipartite:");
+		int color[]=new int[graph.length];
+		boolean isBipartite = bipartite(graph, color);
+		System.out.println("Graph is bipartite: " + isBipartite);
+		if (isBipartite) {
+			for(int i=0; i<color.length; i++)System.out.print(color[i]+"\t");
+		}
+		System.out.println();
+	}
 }
